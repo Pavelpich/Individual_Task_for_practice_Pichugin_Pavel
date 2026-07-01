@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор КП - ГК Эврика</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f0f2f5;
+      color: #333;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .form-block {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .form-block h2 {
+      font-size: 15px;
+      margin-bottom: 16px;
+      color: #444;
+    }
+
+    .row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+      box-sizing: border-box;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4a90d9;
+    }
+
+    textarea {
+      height: 90px;
+      resize: vertical;
+    }
+
+    button {
+      background: #2c5f9e;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    button:hover {
+      background: #245190;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .error {
+      background: #fff0f0;
+      border: 1px solid #f5c6c6;
+      border-radius: 5px;
+      padding: 10px 14px;
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .result-block {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 24px;
+      display: none;
+    }
+
+    .result-block h2 {
+      font-size: 15px;
+      margin-bottom: 14px;
+      color: #444;
+    }
+
+    .result-text {
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      color: #222;
+    }
+
+    .copy-btn {
+      background: #eee;
+      color: #333;
+      border: 1px solid #ccc;
+      width: auto;
+      padding: 6px 16px;
+      font-size: 13px;
+      margin-top: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: #e0e0e0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Генератор коммерческих предложений</h1>
+  <p class="subtitle">ГК «Эврика» — интеграция ИИ в процесс продаж</p>
+
+  <div class="form-block">
+    <h2>Данные клиента</h2>
+
+    <div class="row">
+      <div class="field">
+        <label>Компания клиента</label>
+        <input type="text" id="client" placeholder="ООО Ромашка">
+      </div>
+      <div class="field">
+        <label>Контактное лицо</label>
+        <input type="text" id="contact" placeholder="Иван Петров">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Направление *</label>
+      <select id="direction">
+        <option value="">— выберите —</option>
+        <option value="hardware">Вычислительная техника под маркой «Эврика»</option>
+        <option value="is">Разработка и внедрение информационных систем</option>
+        <option value="servers">Серверы и сетевое оборудование</option>
+        <option value="security">Защита информации</option>
+        <option value="training">Обучение IT-специалистов</option>
+        <option value="complex">Комплексное IT-сопровождение</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Описание потребности клиента *</label>
+      <textarea id="need" placeholder="Опишите задачу или проблему клиента..."></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Бюджет</label>
+        <input type="text" id="budget" placeholder="до 500 000 руб.">
+      </div>
+      <div class="field">
+        <label>Срок</label>
+        <input type="text" id="deadline" placeholder="до конца квартала">
+      </div>
+    </div>
+
+    <button id="generateBtn" onclick="generate()">Сформировать КП</button>
+    <div class="error" id="errorBox"></div>
+  </div>
+
+  <div class="result-block" id="resultBlock">
+    <h2>Результат</h2>
+    <div class="result-text" id="resultText"></div>
+    <button class="copy-btn" onclick="copyResult()">Скопировать текст</button>
+  </div>
+
+  <script>
+    async function generate() {
+      const client   = document.getElementById('client').value.trim();
+      const contact  = document.getElementById('contact').value.trim();
+      const dirEl    = document.getElementById('direction');
+      const dirVal   = dirEl.value;
+      const dirText  = dirEl.options[dirEl.selectedIndex].text;
+      const need     = document.getElementById('need').value.trim();
+      const budget   = document.getElementById('budget').value.trim();
+      const deadline = document.getElementById('deadline').value.trim();
+
+      const errorBox = document.getElementById('errorBox');
+      errorBox.style.display = 'none';
+
+      if (!dirVal || !need) {
+        errorBox.textContent = 'Заполните обязательные поля: направление и описание потребности.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = 'Генерирую...';
+      document.getElementById('resultBlock').style.display = 'none';
+
+      const prompt = `Ты менеджер по продажам компании «Группа компаний Эврика» (ООО, Москва, Хорошёвское шоссе 35 корп. 1 оф. 414).
+
+Направления компании: производство вычислительной техники под собственным брендом, разработка и внедрение ИС, поставка серверов и сетевого оборудования, защита информации, обучение IT-специалистов. Есть сервисный центр и учебный центр.
+
+Составь коммерческое предложение на русском языке. Без markdown-разметки, только чистый текст с абзацами. Объём 250–350 слов. Деловой стиль.
+
+Данные:
+Компания: ${client || 'не указана'}
+Контакт: ${contact || 'не указан'}
+Направление: ${dirText}
+Потребность: ${need}${budget ? '\nБюджет: ' + budget : ''}${deadline ? '\nСрок: ' + deadline : ''}
+
+Структура: обращение, что предлагаем, как решает задачу клиента, почему Эврика, призыв к действию.`;
+
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 1000,
+            messages: [{ role: 'user', content: prompt }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Ошибка API');
+
+        const text = data.content?.find(b => b.type === 'text')?.text || '';
+        if (!text) throw new Error('Пустой ответ');
+
+        document.getElementById('resultText').textContent = text;
+        const block = document.getElementById('resultBlock');
+        block.style.display = 'block';
+        block.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (e) {
+        errorBox.textContent = 'Ошибка: ' + e.message;
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Сформировать КП';
+      }
+    }
+
+    function copyResult() {
+      const text = document.getElementById('resultText').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Скопировано!';
+        setTimeout(() => btn.textContent = 'Скопировать текст', 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>
